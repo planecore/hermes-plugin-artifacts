@@ -1,0 +1,27 @@
+name: artifacts
+label: Artifacts
+kind: standalone
+version: 1.0.0
+author: hermes-artifacts contributors
+license: MIT
+homepage: https://github.com/planecore/hermes-plugin-artifacts
+description: >
+  Artifacts for Hermes Agent: your bots publish web pages, dashboards and small web apps on a
+  self-hosted site you control, private by default. Includes an owner dashboard (make
+  public/private, share with specific people, remove), per-person sharing with expiry, and
+  three ways to sign in that can be combined: Cloudflare Access, Tailscale (tailscale serve)
+  and a built-in password login with personal invite links. Provides the artifacts_publish,
+  artifacts_list and artifacts_manage tools (toolset artifacts), the artifacts:artifacts
+  skill and `hermes artifacts ...`. The web server is stdlib-only Python and runs as its own
+  service (`hermes artifacts install-service`).
+requires_hermes: ">=1.0.0"
+provides_tools:
+  - artifacts_publish
+  - artifacts_list
+  - artifacts_manage
+provides_hooks: []
+optional_env:
+  - name: ARTIFACTS_ROOT
+    description: "Directory holding config.env, the registry and the published sites (default ~/artifacts)"
+    prompt: "Artifacts data directory"
+    password: false

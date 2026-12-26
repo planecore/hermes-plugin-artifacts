@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>__SITE_NAME__</title>
+<style>
+:root{
+  --paper:#E6ECE5; --card:#F3F6F2; --ink:#1E2B2F; --muted:#5D6B69; --rule:#C8D1CA; --hover:#DCE4DB;
+  --cover-page:#CDDBCB; --cover-app:#C9D8E0;
+  --hazard:#F2C230; --hazard-2:#F6D35F; --hazard-ink:#2B2306; --danger:#B42318; --danger-ink:#fff; --focus:#2B6CB0;
+  --round: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Hebrew", sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --paper:#172124; --card:#1D292C; --ink:#E3EAE3; --muted:#93A29F; --rule:#2E3C3F; --hover:#243235;
+         --cover-page:#27392F; --cover-app:#243845;
+         --hazard:#E7B826; --hazard-2:#D9AA1C; --danger:#F0705F; --danger-ink:#1A0B08; --focus:#7FB3F0; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--text);
+     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:1120px;margin:0 auto;padding:0 20px 64px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+a{color:inherit}
+
+/* Header */
+header{padding:44px 0 22px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+h1{font:700 clamp(40px,9vw,64px)/1 var(--round);letter-spacing:-.02em;margin:0}
+.who{margin:0;font-size:14px;color:var(--muted)}
+button.link{border:0;padding:0 0 0 8px;min-height:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:14px}
+button.link:hover{background:none;color:var(--ink)}
+.invites{margin:0 0 14px;padding:10px 12px;border:1px solid var(--focus);border-radius:9px}
+.invites p{margin:0 0 8px;font-size:14px}
+.invites li{display:flex;gap:8px;align-items:center;margin:6px 0}
+.invites code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px}
+.state{margin:0 0 24px;font-size:15px;color:var(--muted)}
+.state.exposed{color:var(--hazard-ink);background:var(--hazard);padding:10px 14px;border-radius:10px;font-weight:600}
+
+/* Card grid */
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card.public{border-color:var(--hazard)}
+.cover{position:relative;height:120px;display:flex;align-items:center;justify-content:center;text-decoration:none;
+       background:var(--cover-page)}
+.card.app .cover{background:var(--cover-app)}
+.card.public .cover{background:repeating-linear-gradient(-45deg,var(--hazard) 0 16px,var(--hazard-2) 16px 32px)}
+.glyph{font:700 52px/1 var(--round);color:var(--ink);opacity:.82}
+.card.public .glyph{color:var(--hazard-ink)}
+.badge{position:absolute;top:10px;left:10px;font:600 12px/1 var(--text);padding:6px 8px;border-radius:999px;
+       background:var(--card);color:var(--ink)}
+.card.public .badge{background:var(--hazard-ink);color:var(--hazard)}
+.body{padding:14px 16px 4px;flex:1}
+.title{display:block;font:600 18px/1.3 var(--round);text-decoration:none;overflow-wrap:anywhere}
+.title:hover{text-decoration:underline;text-underline-offset:3px}
+.desc{margin:6px 0 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere;
+      display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{margin:10px 0 0;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.actions{display:flex;flex-wrap:wrap;gap:6px;padding:12px 12px 14px}
+button{font:500 14px/1 var(--text);color:var(--ink);background:none;border:1px solid var(--rule);
+       border-radius:9px;padding:9px 11px;cursor:pointer;white-space:nowrap;min-height:36px}
+button:hover{background:var(--hover)}
+button.quiet{border-color:transparent;color:var(--muted);margin-left:auto}
+button.quiet:hover{color:var(--danger);background:none}
+.empty{padding:40px 0;color:var(--muted);max-width:46ch}
+.empty strong{display:block;color:var(--ink);font:600 20px/1.3 var(--round);margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);
+       background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;
+       transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+
+/* Dialogs */
+dialog{border:0;padding:0;border-radius:16px;max-width:min(460px,calc(100vw - 32px));width:100%;
+       background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,16,18,.55)}
+.dlg-head{padding:22px 22px 16px}
+.dlg-head.hazard{background:repeating-linear-gradient(-45deg,var(--hazard) 0 14px,var(--hazard-2) 14px 28px);color:var(--hazard-ink)}
+.dlg-head h2{font:600 22px/1.25 var(--round);margin:0;overflow-wrap:anywhere}
+.dlg-body{padding:18px 22px 6px}
+.dlg-body p{margin:0 0 12px}
+.dlg-body ul{margin:0 0 12px;padding-left:20px}
+.dlg-body li{margin:4px 0}
+.alarm{border-left:4px solid var(--danger);padding:8px 12px;margin:0 0 14px;background:rgba(180,35,24,.08)}
+label{display:block;font-size:14px;color:var(--muted);margin:6px 0}
+input{width:100%;font:16px var(--text);padding:10px 12px;border:1px solid var(--rule);border-radius:9px;
+      background:transparent;color:var(--ink)}
+.dlg-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px 22px;flex-wrap:wrap}
+button.danger{background:var(--danger);border-color:var(--danger);color:var(--danger-ink)}
+button.danger:disabled{opacity:.35;cursor:not-allowed}
+.card.shared{border-color:var(--focus)}
+.card.shared .badge{background:var(--focus);color:var(--card)}
+.share-link{display:flex;gap:8px;align-items:center;margin:0 0 16px}
+.share-link code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px;padding:9px 10px;border:1px solid var(--rule);border-radius:9px}
+.people{list-style:none;margin:0 0 14px;padding:0;border-top:1px solid var(--rule)}
+.people li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.people .who-e{flex:1;min-width:0;overflow-wrap:anywhere}
+.people .until{display:block;font-size:13px;color:var(--muted)}
+.people .none{color:var(--muted);padding:10px 0}
+.add-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px}
+select{font:16px var(--text);padding:9px 10px;border:1px solid var(--rule);border-radius:9px;background:transparent;color:var(--ink)}
+.add-row button{grid-column:1/-1}
+.err{color:var(--danger);font-size:14px;min-height:1.2em;margin:0 0 6px}
+button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button.primary:hover{background:var(--ink);opacity:.9}
+@media (prefers-reduced-motion: reduce){ .toast{transition:none} }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>__SITE_NAME__</h1>
+    <p class="who">Signed in as __USER__ <button type="button" class="link" id="logout" hidden>Sign out</button></p>
+  </header>
+  <p class="state" id="state" aria-live="polite">Loading…</p>
+  <ul class="grid" id="grid"></ul>
+  <div class="empty" id="empty" hidden>
+    <strong>No artifacts yet</strong>
+    Ask any Hermes bot to publish a page or dashboard. It shows up here, private until you make it public.
+  </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="dlg-public" aria-labelledby="pub-title">
+  <form method="dialog">
+    <div class="dlg-head hazard"><h2 id="pub-title"></h2></div>
+    <div class="dlg-body">
+      <div class="alarm" id="pub-alarm" hidden></div>
+      <p>Anyone who gets the link can open it, without logging in.</p>
+      <ul>
+        <li>Links get forwarded and saved. Making it private later stops new visits but can't take back copies people already have.</li>
+        <li>Its address changes to <span id="pub-path"></span>.</li>
+      </ul>
+      <label for="pub-confirm">Type <b id="pub-name"></b> to confirm</label>
+      <input id="pub-confirm" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <div class="dlg-foot">
+      <button value="cancel" autofocus>Keep private</button>
+      <button class="danger" id="pub-go" value="ok" disabled>Make public</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-remove" aria-labelledby="rm-title">
+  <form method="dialog">
+    <div class="dlg-head"><h2 id="rm-title"></h2></div>
+    <div class="dlg-body"><p>Its link stops working. The files move to the server's trash, where the last three versions are kept.</p></div>
+    <div class="dlg-foot">
+      <button value="cancel" autofocus>Keep it</button>
+      <button class="danger" value="ok">Remove</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-share" aria-labelledby="sh-title">
+  <div class="dlg-head"><h2 id="sh-title"></h2></div>
+  <div class="dlg-body">
+    <p id="sh-how">Only the people below can open it.</p>
+    <div class="invites" id="sh-invites" hidden><p>Send each person their own link. It signs them in to this page only; you can't see it again later (share again to make a new one).</p><ul class="people" id="sh-invite-list" style="border:0;margin:0"></ul></div>
+    <div class="share-link"><code id="sh-url" dir="ltr"></code><button type="button" id="sh-copy">Copy</button></div>
+    <ul class="people" id="sh-people"></ul>
+    <form id="sh-form" novalidate>
+      <label for="sh-email">Add people (comma-separated emails)</label>
+      <div class="add-row">
+        <input id="sh-email" type="email" multiple inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="name@example.com">
+        <select id="sh-days" aria-label="Access for">
+          <option value="">No expiry</option><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option>
+        </select>
+        <button class="primary" id="sh-add">Share</button>
+      </div>
+      <p class="err" id="sh-err" role="alert"></p>
+    </form>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="quiet" id="sh-stop" style="margin-right:auto;margin-left:0">Stop sharing with everyone</button>
+    <button type="button" id="sh-done">Done</button>
+  </div>
+</dialog>
+
+<script>
+const CONFIG = /*__CONFIG__*/{};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let items = [];
+
+function ago(iso){
+  if (!iso) return '';
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 90) return 'just now';
+  if (s < 3600) return Math.round(s/60) + ' min ago';
+  if (s < 86400) return Math.round(s/3600) + ' h ago';
+  if (s < 86400*14) return Math.round(s/86400) + ' days ago';
+  return new Date(iso).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'});
+}
+const sharedTo = (a) => Object.keys(a.shared_with || {});
+const pathOf = (a) => (a.public ? '/public/' : sharedTo(a).length ? '/share/' : '/') + a.name + '/';
+const glyphOf = (a) => Array.from((a.title || a.name).trim())[0] || '?';
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); }
+
+function renderState(){
+  const pub = items.filter((a) => a.public), st = $('state');
+  st.classList.toggle('exposed', pub.length > 0);
+  if (!items.length) st.textContent = '';
+  else if (!pub.length) st.textContent = items.length + (items.length === 1 ? ' artifact' : ' artifacts') + ', all private.';
+  else st.textContent = (pub.length === 1 ? '1 artifact is' : pub.length + ' artifacts are') + ' open to anyone with the link: '
+                        + pub.map((a) => a.title || a.name).join(', ');
+}
+
+function render(){
+  renderState();
+  $('empty').hidden = items.length > 0;
+  $('grid').innerHTML = items.map((a) => `
+    <li class="card ${a.type === 'proxy' ? 'app' : 'page'} ${a.public ? 'public' : sharedTo(a).length ? 'shared' : ''}">
+      <a class="cover" href="${esc(pathOf(a))}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        <span class="badge">${a.public ? 'Public' : sharedTo(a).length ? 'Shared' : 'Private'}</span>
+        <span class="glyph">${esc(glyphOf(a))}</span>
+      </a>
+      <div class="body">
+        <a class="title" dir="auto" href="${esc(pathOf(a))}" target="_blank" rel="noopener">${esc(a.title || a.name)}</a>
+        ${a.description ? `<p class="desc" dir="auto">${esc(a.description)}</p>` : ''}
+        ${sharedTo(a).length ? `<p class="meta">Shared with ${esc(sharedTo(a).join(', '))}</p>` : ''}
+        <p class="meta">${a.type === 'proxy' ? 'Live app' : 'Page'} by ${esc(a.owner)}, updated <span title="${esc(a.updated)}">${esc(ago(a.updated))}</span></p>
+      </div>
+      <div class="actions">
+        <button data-act="copy" data-n="${esc(a.name)}">Copy link</button>
+        <button data-act="${a.public ? 'private' : 'public'}" data-n="${esc(a.name)}">${a.public ? 'Make private' : 'Make public…'}</button>
+        ${a.public || !CONFIG.sharing ? '' : `<button data-act="share" data-n="${esc(a.name)}">${sharedTo(a).length ? 'Shared (' + sharedTo(a).length + ')…' : 'Share…'}</button>`}
+        <button class="quiet" data-act="remove" data-n="${esc(a.name)}">Remove…</button>
+      </div>
+    </li>`).join('');
+}
+
+async function load(){
+  const r = await fetch('/_api/list', {cache:'no-store'});
+  if (!r.ok){ $('state').textContent = 'Couldn\u2019t load artifacts (server answered ' + r.status + '). Reload to try again.'; return; }
+  items = await r.json();
+  render();
+}
+
+async function post(path, body, done){
+  const r = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  if (!r.ok){ toast('Not changed: ' + (await r.text())); return false; }
+  if (done) toast(done);
+  await load(); return true;
+}
+
+// ---- sharing ----
+let shareName = null;
+const fmtDay = (iso) => new Date(iso).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'});
+function renderShare(){
+  const a = items.find((x) => x.name === shareName); if (!a) return;
+  const people = Object.entries(a.shared_with || {}).sort(([x],[y]) => x.localeCompare(y));
+  $('sh-title').textContent = 'Share \u201C' + (a.title || a.name) + '\u201D'; $('sh-title').dir = 'auto';
+  $('sh-url').textContent = location.origin + '/share/' + a.name + '/';
+  $('sh-people').innerHTML = people.length ? people.map(([e, i]) => `
+    <li><span class="who-e" dir="ltr">${esc(e)}<span class="until">${i.expires ? 'Until ' + esc(fmtDay(i.expires)) : 'No expiry'}</span></span>
+        <button type="button" data-rm="${esc(e)}" aria-label="Remove ${esc(e)}">Remove</button></li>`).join('')
+    : '<li class="none">Not shared with anyone yet.</li>';
+  $('sh-stop').hidden = !people.length;
+}
+function shareHow(){
+  const ways = [];
+  if (CONFIG.cfGuests) ways.push('log in with a one-time code sent to their email');
+  if (CONFIG.tailnetGuests) ways.push('open it from your tailnet signed in with that email');
+  if (CONFIG.invites) ways.push('open the personal link you send them');
+  const tail = CONFIG.invites ? ' A personal link works for whoever holds it, so send each one only to its person.' : ' A forwarded link is useless to anyone else.';
+  return 'Only the people below can open it. They ' + (ways.join(', or ') || 'need a login method enabled on the server') + '.' + tail;
+}
+function showInvites(inv){
+  const box = $('sh-invites'), list = Object.entries(inv || {});
+  box.hidden = !list.length;
+  $('sh-invite-list').innerHTML = list.map(([e, u]) => `<li><span class="who-e" dir="ltr">${esc(e)}<code dir="ltr">${esc(u)}</code></span>
+    <button type="button" data-copy="${esc(u)}">Copy</button></li>`).join('');
+}
+$('sh-invite-list').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-copy]'); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); toast('Link copied'); } catch { prompt('Copy this link', b.dataset.copy); }
+});
+function openShare(name){
+  shareName = name; $('sh-email').value = ''; $('sh-days').value = ''; $('sh-err').textContent = '';
+  $('sh-how').textContent = shareHow(); showInvites(null);
+  renderShare(); $('dlg-share').showModal(); $('sh-email').focus();
+}
+$('sh-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const emails = $('sh-email').value.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
+  const bad = emails.filter((s) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s));
+  if (!emails.length){ $('sh-err').textContent = 'Enter at least one email.'; return; }
+  if (bad.length){ $('sh-err').textContent = 'Not an email: ' + bad.join(', '); return; }
+  $('sh-err').textContent = ''; $('sh-add').disabled = true;
+  const days = $('sh-days').value ? parseInt($('sh-days').value, 10) : null;
+  const r = await fetch('/_api/share', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:shareName, emails, days})});
+  $('sh-add').disabled = false;
+  const txt = await r.text();
+  if (!r.ok){ $('sh-err').textContent = txt; return; }
+  let invites = null; try { invites = JSON.parse(txt).invites; } catch {}
+  $('sh-email').value = ''; toast('Shared'); await load(); renderShare(); showInvites(invites);
+});
+$('sh-people').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-rm]'); if (!b) return;
+  if (await post('/_api/unshare', {name:shareName, emails:[b.dataset.rm]}, 'Removed ' + b.dataset.rm)) renderShare();
+});
+$('sh-stop').addEventListener('click', async () => {
+  if (!confirm('Stop sharing with everyone?')) return;
+  if (await post('/_api/unshare', {name:shareName}, 'Sharing stopped')) renderShare();
+});
+$('sh-copy').addEventListener('click', async () => {
+  const url = $('sh-url').textContent;
+  try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { prompt('Copy this link', url); }
+});
+$('sh-done').addEventListener('click', () => $('dlg-share').close());
+
+function askPublic(a){
+  const d = $('dlg-public');
+  $('pub-title').textContent = 'Make \u201C' + (a.title || a.name) + '\u201D public?';
+  $('pub-title').dir = 'auto';
+  $('pub-name').textContent = a.name;
+  $('pub-path').textContent = '/public/' + a.name + '/';
+  const alarms = [];
+  if (a.type === 'proxy') alarms.push('This is a live app. Everything its backend returns, including any data it reads, becomes public too.');
+  if ((CONFIG.sensitiveOwners || []).includes(a.owner)) alarms.push('Created by the ' + a.owner + ' bot. It may show private data.');
+  $('pub-alarm').hidden = !alarms.length;
+  $('pub-alarm').innerHTML = alarms.map(esc).join('<br>');
+  const input = $('pub-confirm'), go = $('pub-go');
+  input.value = ''; go.disabled = true;
+  input.oninput = () => { go.disabled = input.value.trim() !== a.name; };
+  d.onclose = () => { if (d.returnValue === 'ok' && input.value.trim() === a.name) post('/_api/visibility', {name:a.name, public:true}, 'Made public'); };
+  d.showModal(); input.focus();
+}
+
+function askRemove(a){
+  const d = $('dlg-remove');
+  $('rm-title').textContent = 'Remove \u201C' + (a.title || a.name) + '\u201D?';
+  $('rm-title').dir = 'auto';
+  d.onclose = () => { if (d.returnValue === 'ok') post('/_api/remove', {name:a.name}, 'Removed'); };
+  d.showModal();
+}
+
+$('grid').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const a = items.find((x) => x.name === b.dataset.n); if (!a) return;
+  if (b.dataset.act === 'copy'){
+    const url = location.origin + pathOf(a);
+    try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { prompt('Copy this link', url); }
+  } else if (b.dataset.act === 'public') askPublic(a);
+  else if (b.dataset.act === 'private') post('/_api/visibility', {name:a.name, public:false}, 'Made private');
+  else if (b.dataset.act === 'share') openShare(a.name);
+  else if (b.dataset.act === 'remove') askRemove(a);
+});
+if (CONFIG.logout){
+  $('logout').hidden = false;
+  $('logout').addEventListener('click', async () => { await fetch('/_logout', {method:'POST'}); location.href = '/_login'; });
+}
+load();
+</script>
+</body>
+</html>
